@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>InterestLang Mega Quiz — 10 уровней</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #121a2b;
+      --panel-2: #1a253d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f43f5e;
+      --ok: #22c55e;
+      --border: #2b3a58;
+      --tap-min: 48px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 15% 0%, #172544 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 14px 14px calc(88px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 5.5vw, 1.65rem);
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .lvl-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: var(--tap-min);
+      padding: 8px 4px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .lvl-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #10233d;
+    }
+
+    .lvl-btn.cleared {
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .quiz-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--panel-2);
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+
+    .prompt {
+      font-size: clamp(1rem, 4.2vw, 1.2rem);
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .scenes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .scene {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene.correct { border-color: var(--ok); }
+    .scene.wrong { border-color: var(--danger); }
+
+    .frame-wrap {
+      aspect-ratio: 16 / 9;
+      background: #070b14;
+    }
+
+    .frame-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scene-body {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .scene-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .quote {
+      font-size: clamp(0.98rem, 4vw, 1.1rem);
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .scene-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: var(--tap-min);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.pick {
+      border-color: var(--accent);
+      color: #bae6fd;
+      background: #0f223a;
+    }
+
+    button.primary {
+      border-color: var(--danger);
+      color: #fda4af;
+      background: #28111c;
+    }
+
+    .explain {
+      background: #0d1424;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .explain.show { display: block; }
+
+    .footer-bar {
+      position: sticky;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+      background: rgba(12, 19, 34, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #resetQuizBtn {
+      padding-inline: 12px;
+      font-size: 0.82rem;
+    }
+
+    @media (min-width: 720px) {
+      body { padding: 24px; }
+
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .hud { display: flex; gap: 8px; }
+
+      .pill {
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+      }
+
+      .levels {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+
+      .quiz-card { padding: 20px; gap: 16px; }
+
+      .scenes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .scene-actions { display: flex; flex-wrap: wrap; }
+
+      .footer-bar {
+        position: static;
+        background: transparent;
+        backdrop-filter: none;
+        border: none;
+        padding: 0;
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>InterestLang Mega Quiz</h1>
+        <div class="sub">Все фандомы в одном квизе: найди сцену с верной репликой и отлови ложь</div>
+      </div>
+      <div class="hud">
+        <div class="pill" id="levelHud">Уровень: 1 / 10</div>
+        <div class="pill" id="scoreHud">Очки: 0</div>
+        <div class="pill" id="streakHud">Серия: 0</div>
+      </div>
+    </header>
+
+    <nav class="levels" id="levelsBar"></nav>
+
+    <main class="quiz-card">
+      <div class="meta-row">
+        <span class="badge" id="topicBadge">Фандом</span>
+        <span class="badge" id="modeBadge">Сравнение сцен</span>
+      </div>
+      <div class="prompt" id="promptText"></div>
+      <div class="scenes" id="scenesGrid"></div>
+      <div class="explain" id="explainBox"></div>
+      <div class="footer-bar">
+        <button id="prevBtn">Назад</button>
+        <button class="primary" id="nextBtn">Следующий уровень</button>
+        <button id="resetQuizBtn">Сброс</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'interestlang_mega_quiz_v1';
+
+    const levels = [
+      {
+        level: 1,
+        diff: 'Lv.1 · Разминка',
+        topic: 'Мемы + Наруто',
+        mode: 'Выбери сцену с верной репликой',
+        prompt: 'В какой сцене фраза сказана правильно по смыслу и грамматике?',
+        explain: 'Сцена A верна: «Bro really thought he was on the team» — мемная реакция. В сцене B нарушен порядок слов и смысл.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · 00:14', fandom: 'Мемы', color: '#38bdf8', quote: 'Bro really thought he was on the team.', isTrue: true },
+          { id: 'B', label: 'Сцена B · 00:19', fandom: 'Мемы', color: '#f43f5e', quote: 'Bro team on thought really was he.', isTrue: false }
+        ]
+      },
+      {
+        level: 2,
+        diff: 'Lv.2 · База',
+        topic: 'Наруто + Декстер',
+        mode: 'Канон против фейка',
+        prompt: 'Найди сцену с реальной/корректной репликой персонажа.',
+        explain: 'В Наруто канон — «never go back on my word» (не забираю свои слова). Сцена B подменяет смысл.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Ep. 12', fandom: 'Декстер', color: '#22c55e', quote: "Tonight's the night for paying taxes.", isTrue: false },
+          { id: 'B', label: 'Сцена B · Ep. 03', fandom: 'Наруто', color: '#f59e0b', quote: "I never go back on my word.", isTrue: true }
+        ]
+      },
+      {
+        level: 3,
+        diff: 'Lv.3 · Ирония',
+        topic: 'Тетрадь смерти + Мемы',
+        mode: 'Сравни два кадра',
+        prompt: 'Какая сцена звучит естественно для холодного расчёта?',
+        explain: '«Everything is proceeding according to plan» — классика. В сцене B грамматическая ошибка.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Ep. 07', fandom: 'Тетрадь смерти', color: '#a855f7', quote: 'Everything is proceeding according to plan.', isTrue: true },
+          { id: 'B', label: 'Сцена B · Ep. 25', fandom: 'Тетрадь смерти', color: '#64748b', quote: 'Everything proceeds to planed now.', isTrue: false }
+        ]
+      },
+      {
+        level: 4,
+        diff: 'Lv.4 · Сарказм',
+        topic: 'Пацаны + Чёрный юмор',
+        mode: 'Отлови ложную сцену',
+        prompt: 'В какой сцене фраза корректна как циничный комментарий?',
+        explain: '«Optics matter more than truth» — точная формулировка пиар-лицемерия. Сцена B искажает форму.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · S03E04', fandom: 'Пацаны', color: '#ef4444', quote: 'Optics matter more than truth.', isTrue: true },
+          { id: 'B', label: 'Сцена B · S03E08', fandom: 'Пацаны', color: '#0ea5e9', quote: 'Optics matters more than truthing.', isTrue: false }
+        ]
+      },
+      {
+        level: 5,
+        diff: 'Lv.5 · Сленг',
+        topic: 'Looksmaxxing + Мемы',
+        mode: 'Сленговый детектор',
+        prompt: 'Выбери сцену, где сленг используется правильно.',
+        explain: '«Locking in my posture, no cope» — фокус без самообмана. В сцене B формы смешаны неправильно.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Reel 04', fandom: 'Looksmaxxing', color: '#eab308', quote: 'Locking in my posture, no cope.', isTrue: true },
+          { id: 'B', label: 'Сцена B · Reel 11', fandom: 'Looksmaxxing', color: '#ec4899', quote: 'Locked out my jawline, yes coping.', isTrue: false }
+        ]
+      },
+      {
+        level: 6,
+        diff: 'Lv.6 · Мрак',
+        topic: 'Берсерк + Декстер',
+        mode: 'Тон и смысл',
+        prompt: 'Какая сцена передаёт исходный смысл без ложного перевода?',
+        explain: '«Struggle, contend, wriggle» — мотив сопротивления. В сцене A смысл перевёрнут в капитуляцию.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Arc 02', fandom: 'Берсерк', color: '#dc2626', quote: 'Surrender quietly and accept your cage.', isTrue: false },
+          { id: 'B', label: 'Сцена B · Arc 05', fandom: 'Берсерк', color: '#f97316', quote: 'Struggle, contend, wriggle.', isTrue: true }
+        ]
+      },
+      {
+        level: 7,
+        diff: 'Lv.7 · Чёрный юмор',
+        topic: 'Чёрный юмор + Декстер',
+        mode: 'Ловушка формулировки',
+        prompt: 'Найди сцену, где шутка построена грамматически верно.',
+        explain: 'В сцене A сохранена структура сухого юмора. В сцене B нарушено согласование.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Cold Open', fandom: 'Чёрный юмор', color: '#14b8a6', quote: "I'm a very neat monster.", isTrue: true },
+          { id: 'B', label: 'Сцена B · Cold Open', fandom: 'Декстер', color: '#6366f1', quote: 'Me very neatest monstered.', isTrue: false }
+        ]
+      },
+      {
+        level: 8,
+        diff: 'Lv.8 · Кроссовер',
+        topic: 'Тетрадь смерти + Пацаны',
+        mode: 'Проверка подмены',
+        prompt: 'Какая реплика действительно звучит как естественный английский?',
+        explain: '«Bold of you to assume I read the manual» — идиоматичная реакция. Сцена B — кривая калька.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Clip 09', fandom: 'Мемы', color: '#38bdf8', quote: 'Bold of you to assume I read the manual.', isTrue: true },
+          { id: 'B', label: 'Сцена B · Clip 12', fandom: 'Тетрадь смерти', color: '#f43f5e', quote: 'Boldly you assuming manual reading.', isTrue: false }
+        ]
+      },
+      {
+        level: 9,
+        diff: 'Lv.9 · Хардкор',
+        topic: 'Берсерк + Looksmaxxing',
+        mode: 'Тонкий подвох',
+        prompt: 'В какой сцене нет скрытой логической или языковой подмены?',
+        explain: 'Сцена B корректна по регистру и грамматике; сцена A — искусственный набор сленга.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Edit 77', fandom: 'Looksmaxxing', color: '#a855f7', quote: 'Soft-maxxing destiny without no bones.', isTrue: false },
+          { id: 'B', label: 'Сцена B · Edit 81', fandom: 'Берсерк', color: '#22c55e', quote: 'Defy the script they wrote for you.', isTrue: true }
+        ]
+      },
+      {
+        level: 10,
+        diff: 'Lv.10 · Финал',
+        topic: 'Все фандомы разом',
+        mode: 'Босс-уровень',
+        prompt: 'Финальный кадр: выбери сцену без лжи и ошибок.',
+        explain: '«Tonight’s the night» — культовая фраза Декстера. В сцене A подмена ломает канон.',
+        scenes: [
+          { id: 'A', label: 'Сцена A · Finale', fandom: 'Декстер', color: '#f43f5e', quote: "Yesterday's morning was the night.", isTrue: false },
+          { id: 'B', label: 'Сцена B · Finale', fandom: 'Декстер', color: '#38bdf8', quote: "Tonight's the night.", isTrue: true }
+        ]
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      currentLevel: 1,
+      score: 0,
+      streak: 0,
+      cleared: [],
+      answered: {}
+    };
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function escapeXml(str) {
+      return str.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+    }
+
+    function makeFrameSVG(scene) {
+      const gradId = `g-${state.currentLevel}-${scene.id}`;
+      return `
+        <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(scene.label)}">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f172a" />
+              <stop offset="100%" stop-color="${scene.color}" stop-opacity="0.35" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="360" fill="url(#${gradId})" />
+          <rect x="24" y="24" width="592" height="312" rx="14" fill="none" stroke="${scene.color}" stroke-opacity="0.6" stroke-width="2" />
+          <circle cx="540" cy="76" r="34" fill="${scene.color}" fill-opacity="0.22" />
+          <text x="48" y="74" fill="#e2e8f0" font-size="22" font-family="monospace">${escapeXml(scene.label)}</text>
+          <text x="48" y="114" fill="${scene.color}" font-size="22" font-weight="700">${escapeXml(scene.fandom)}</text>
+          <text x="48" y="304" fill="#94a3b8" font-size="18" font-family="monospace">FRAME PREVIEW · 16:9</text>
+        </svg>
+      `;
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderLevelsBar() {
+      const bar = document.getElementById('levelsBar');
+      bar.innerHTML = '';
+      levels.forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'lvl-btn';
+        if (l.level === state.currentLevel) b.classList.add('active');
+        if (state.cleared.includes(l.level)) b.classList.add('cleared');
+        b.textContent = `Lv.${l.level}`;
+        b.onclick = () => {
+          state.currentLevel = l.level;
+          save();
+          render();
+        };
+        bar.appendChild(b);
+      });
+    }
+
+    function renderQuiz() {
+      const lvl = levels.find(x => x.level === state.currentLevel) || levels[0];
+      const prevAnswer = state.answered[lvl.level];
+
+      document.getElementById('topicBadge').textContent = `${lvl.diff} · ${lvl.topic}`;
+      document.getElementById('modeBadge').textContent = lvl.mode;
+      document.getElementById('promptText').textContent = lvl.prompt;
+
+      const grid = document.getElementById('scenesGrid');
+      grid.innerHTML = '';
+
+      lvl.scenes.forEach(scene => {
+        const card = document.createElement('section');
+        card.className = 'scene';
+        if (prevAnswer) {
+          if (scene.isTrue) card.classList.add('correct');
+          else if (prevAnswer.pickedId === scene.id) card.classList.add('wrong');
+        }
+
+        card.innerHTML = `
+          <div class="frame-wrap">${makeFrameSVG(scene)}</div>
+          <div class="scene-body">
+            <div class="scene-title">${scene.label} · ${scene.fandom}</div>
+            <div class="quote">«${scene.quote}»</div>
+            <div class="scene-actions">
+              <button class="pick" data-pick="${scene.id}">Выбрать сцену</button>
+              <button data-speak="${scene.id}">Озвучить</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-speak]').onclick = () => speak(scene.quote);
+        card.querySelector('[data-pick]').onclick = () => {
+          const isCorrect = scene.isTrue;
+          if (!state.answered[lvl.level]) {
+            if (isCorrect) {
+              state.score += lvl.level * 10;
+              state.streak += 1;
+              if (!state.cleared.includes(lvl.level)) state.cleared.push(lvl.level);
+            } else {
+              state.streak = 0;
+            }
+          }
+          state.answered[lvl.level] = { pickedId: scene.id, isCorrect };
+          save();
+          render();
+        };
+
+        grid.appendChild(card);
+      });
+
+      const explainBox = document.getElementById('explainBox');
+      if (prevAnswer) {
+        const verdict = prevAnswer.isCorrect
+          ? `Верно! (+${lvl.level * 10} очков за первый ответ)`
+          : 'Ложный выбор — эта сцена содержит подмену или ошибку.';
+        explainBox.textContent = `${verdict} ${lvl.explain}`;
+        explainBox.classList.add('show');
+      } else {
+        explainBox.classList.remove('show');
+        explainBox.textContent = '';
+      }
+    }
+
+    function renderHud() {
+      document.getElementById('levelHud').textContent = `Уровень: ${state.currentLevel} / 10`;
+      document.getElementById('scoreHud').textContent = `Очки: ${state.score}`;
+      document.getElementById('streakHud').textContent = `Серия: ${state.streak}`;
+    }
+
+    function render() {
+      renderLevelsBar();
+      renderQuiz();
+      renderHud();
+    }
+
+    document.getElementById('prevBtn').onclick = () => {
+      state.currentLevel = Math.max(1, state.currentLevel - 1);
+      save();
+      render();
+    };
+
+    document.getElementById('nextBtn').onclick = () => {
+      state.currentLevel = Math.min(10, state.currentLevel + 1);
+      save();
+      render();
+    };
+
+    document.getElementById('resetQuizBtn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { currentLevel: 1, score: 0, streak: 0, cleared: [], answered: {} };
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
